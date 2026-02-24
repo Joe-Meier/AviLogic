@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Avi Logic</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f5;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    h1 {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 40px;
+      font-weight: 400;
+    }
+
+    .toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 260px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #111;
+      transition: color 0.2s;
+    }
+
+    .toggle-row.off .toggle-label {
+      color: #bbb;
+    }
+
+    .switch {
+      width: 44px;
+      height: 26px;
+      background: #111;
+      border-radius: 13px;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle-row.off .switch {
+      background: #ddd;
+    }
+
+    .switch::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+    }
+
+    .toggle-row:not(.off) .switch::after {
+      transform: translateX(18px);
+    }
+
+    .hint {
+      margin-top: 36px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #bbb;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Avi Logic</h1>
+
+  <div class="toggles" id="toggles">
+    <div class="toggle-row" data-key="loose">
+      <span class="toggle-label">Loose</span>
+      <div class="switch"></div>
+    </div>
+    <div class="toggle-row off" data-key="specific">
+      <span class="toggle-label">Specific</span>
+      <div class="switch"></div>
+    </div>
+    <div class="toggle-row" data-key="simple">
+      <span class="toggle-label">Simple</span>
+      <div class="switch"></div>
+    </div>
+  </div>
+
+  <p class="hint" id="hint">Loose + Simple</p>
+
+  <script>
+    const rows = document.querySelectorAll('.toggle-row');
+    const hint = document.getElementById('hint');
+
+    // State: which key is currently OFF
+    let offKey = 'specific';
+
+    function updateHint() {
+      const on = [...rows]
+        .filter(r => !r.classList.contains('off'))
+        .map(r => r.dataset.key.charAt(0).toUpperCase() + r.dataset.key.slice(1));
+      hint.textContent = on.join(' + ');
+    }
+
+    rows.forEach(row => {
+      row.addEventListener('click', () => {
+        const key = row.dataset.key;
+
+        // Only act on ON toggles — clicking one turns it off, turns the OFF one on
+        if (key !== offKey) {
+          row.classList.add('off');
+          document.querySelector(`[data-key="${offKey}"]`).classList.remove('off');
+          offKey = key;
+          updateHint();
+        }
+        // Clicking the already-OFF toggle does nothing
+      });
+    });
+
+    updateHint();
+  </script>
+</body>
+</html>
